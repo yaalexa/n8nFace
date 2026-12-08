@@ -1,0 +1,214 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "animal-adoptable",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        16
+      ],
+      "id": "8d22efd7-dc13-40f2-8cea-2f2d4dae61f7",
+      "name": "Webhook",
+      "webhookId": "45bc0d3b-2ca4-4286-8584-bef9c04e1650"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7862fe3b-b5da-451a-9651-fc9a35ab23e6",
+              "leftValue": "={{ $json.body.estado }}",
+              "rightValue": "=ADOPTABLE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -144,
+        16
+      ],
+      "id": "9d9dfc58-c5ce-45e0-a43a-411b4d2c4633",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "=v25.0",
+        "node": "me",
+        "edge": "=",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "fields",
+                "value": "id,name"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "41f772c3-1384-476d-90ef-d91e048e4757",
+      "name": "Facebook Graph API",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "3vR5mNTM04wPdjMr",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=\nActúa como un experto en marketing digital especializado\nen campañas de adopción responsable de animales.\n\nTu tarea es crear una publicación atractiva y emotiva\npara promocionar un animal que está buscando hogar.\n\nUtiliza los siguientes datos recibidos desde nuestra\naplicación:\n\nNombre: {{ $json.body.nombre }}\nEspecie: {{ $json.body.especie }}\nRaza: {{ $json.body.raza }}\nEdad: {{ $json.body.edad }}\nSexo: {{ $json.body.sexo }}\nDescripción: {{ $json.body.descripcion }}\nUbicación: {{ $json.body.ubicacion }}\n\nINSTRUCCIONES:\n\n1. Crea un título llamativo.\n2. Presenta al animal de manera emotiva.\n3. Invita a la adopción responsable.\n4. Utiliza emojis apropiados.\n5. Incluye hashtags relacionados con adopción.\n6. No inventes datos que no estén disponibles.\n7. No cambies las características del animal.\n8. Máximo 150 palabras.\n\nDevuelve únicamente el texto final de la publicación,\nsin explicaciones adicionales.\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        0
+      ],
+      "id": "11b17ce5-5f87-4891-bb5d-1d6c7827f1d1",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xBrEsT9GjlzrYmVT",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "=v25.0",
+        "node": "167929249747415",
+        "edge": "photos",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "url",
+                "value": "={{ $('Webhook').first().json.body.imagen }}"
+              },
+              {
+                "name": "caption",
+                "value": "={{ $('Message a model').first().json.content.parts[0].text }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        0
+      ],
+      "id": "0d866eb2-44ee-4f1c-bbe8-f71af7fe6ea1",
+      "name": "Facebook Graph API1",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "3vR5mNTM04wPdjMr",
+          "name": "Facebook Graph account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Graph API": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e99480e5-d90c-429a-9c8f-bb044c6e6931",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09fb25c882e76cd9f95773c74b77c7369465c14ff717ee11fe4455e6e91d4c05"
+  },
+  "nodeGroups": [],
+  "id": "ZzAd8PKWlh1EuPOe",
+  "tags": []
+}

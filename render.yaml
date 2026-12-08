@@ -29,7 +29,8 @@ services:
       - key: N8N_LISTEN_ADDRESS
         value: 0.0.0.0
 
-      - key: WEBHOOK_URL
+      # URL de webhooks actualizada
+      - key: N8N_WEBHOOK_URL
         value: https://n8n-service-03jk.onrender.com/
 
       - key: N8N_EDITOR_BASE_URL
@@ -42,9 +43,6 @@ services:
       - key: DB_TYPE
         value: sqlite
 
-      - key: N8N_USER_FOLDER
-        value: /home/node/.n8n
-
       # Optimización de memoria
       - key: NODE_OPTIONS
         value: "--max-old-space-size=320"
@@ -52,7 +50,7 @@ services:
       - key: N8N_CONCURRENCY_PRODUCTION_LIMIT
         value: "1"
 
-      # Limpieza de ejecuciones
+      # Limpieza automática de ejecuciones
       - key: EXECUTIONS_DATA_PRUNE
         value: "true"
 
@@ -61,3 +59,4 @@ services:
 
       - key: EXECUTIONS_DATA_PRUNE_MAX_COUNT
         value: "1000"
+

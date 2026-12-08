@@ -9,20 +9,55 @@ services:
       url: docker.io/n8nio/n8n:latest
 
     envVars:
+      # Seguridad
       - key: N8N_ENCRYPTION_KEY
         generateValue: true
 
+      # Configuración del servidor
       - key: N8N_HOST
         value: n8n-service-03jk.onrender.com
 
       - key: N8N_PROTOCOL
         value: https
 
+      - key: N8N_PORT
+        value: "10000"
+
+      - key: PORT
+        value: "10000"
+
+      - key: N8N_LISTEN_ADDRESS
+        value: 0.0.0.0
+
       - key: WEBHOOK_URL
         value: https://n8n-service-03jk.onrender.com/
 
-      - key: N8N_PROXY_HOPS
+      - key: N8N_EDITOR_BASE_URL
+        value: https://n8n-service-03jk.onrender.com/
+
+      - key: N8N_SECURE_COOKIE
+        value: "true"
+
+      # Base de datos SQLite
+      - key: DB_TYPE
+        value: sqlite
+
+      - key: N8N_USER_FOLDER
+        value: /home/node/.n8n
+
+      # Optimización de memoria
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=320"
+
+      - key: N8N_CONCURRENCY_PRODUCTION_LIMIT
         value: "1"
 
-      - key: PORT
-        value: "5678"
+      # Limpieza de ejecuciones
+      - key: EXECUTIONS_DATA_PRUNE
+        value: "true"
+
+      - key: EXECUTIONS_DATA_MAX_AGE
+        value: "24"
+
+      - key: EXECUTIONS_DATA_PRUNE_MAX_COUNT
+        value: "1000"

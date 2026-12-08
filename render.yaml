@@ -23,3 +23,6 @@ services:
 
       - key: N8N_PROXY_HOPS
         value: "1"
+
+      - key: PORT
+        value: "5678"
